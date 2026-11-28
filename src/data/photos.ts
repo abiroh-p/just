@@ -6,7 +6,11 @@ export interface MemoryPhoto {
 
 // Add 2–4 files from public/photos. Keep the alt text specific to each image.
 const configuredPhotos: readonly MemoryPhoto[] = [
-  // { file: 'college.jpg', alt: 'Describe who and what is in the photo', caption: 'College days' },
+  {
+    file: 'college.jpeg',
+    alt: 'Two friends smiling in a college selfie with heart-shaped filters.',
+    caption: 'College days',
+  },
 ]
 
 declare const __LOCAL_PHOTO_FILES__: string[]
