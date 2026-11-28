@@ -8,8 +8,13 @@ export interface MemoryPhoto {
 const configuredPhotos: readonly MemoryPhoto[] = [
   {
     file: 'college.jpeg',
-    alt: 'Two friends smiling in a college selfie with heart-shaped filters.',
+    alt: 'just timepass...',
     caption: 'College days',
+  },
+  {
+    file: 'tea.jpeg',
+    alt: 'after college ',
+    caption: 'delicious'
   },
 ]
 
