@@ -399,6 +399,13 @@ body:has(.photo-lightbox[open]) { overflow: hidden; }
 .doodle-retrieve-note { animation: retrieve-note .64s both ease-out; }
 .apology-card { transform-box: fill-box; transform-origin: center; animation: note-unfold .58s both ease-out; }
 .apology-note-text { fill: #59483d; font: italic 520 39px var(--font-serif); animation: ink-appear .36s both ease-out; }
+.study-caption-text { fill: #59483d; font: italic 530 33px var(--font-serif); }
+.study-book-title { fill: #46352c; font: 700 26px var(--font-sans); }
+.notebook-turn {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: study-page-turn 7s .55s infinite backwards;
+}
 .intro-arrival { animation: intro-arrival .76s both cubic-bezier(.2,.66,.32,1); }
 .scene-arrival { animation: note-unfold .64s both ease-out; }
 .art-pop { animation: art-pop .33s both ease-out; }
@@ -418,6 +425,13 @@ body:has(.photo-lightbox[open]) { overflow: hidden; }
 @keyframes scratch-head { 25%, 75% { translate: -2px -1px; } 50% { translate: 1px 1px; } }
 @keyframes retrieve-note { from { opacity: 0; translate: -15px 13px; } to { opacity: 1; translate: 0 0; } }
 @keyframes ink-appear { from { opacity: 0; } to { opacity: 1; } }
+@keyframes study-page-turn {
+  0%, 100% { opacity: 0; scale: 1 1; }
+  4% { opacity: 1; scale: .95 1; }
+  10% { opacity: 1; scale: -.86 1; }
+  15% { opacity: 0; scale: -1 1; }
+  16% { opacity: 0; scale: 1 1; }
+}
 @keyframes art-pop { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
 
 @media (min-width: 600px) {

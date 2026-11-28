@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { note, story } from '../src/data/story'
+import { finalMessage, isStudyCue, note, story, studyCaptions } from '../src/data/story'
 
 const openStory = (page: Page) => page.getByRole('button', { name: 'Open', exact: true }).click()
 const liveBeat = (page: Page) => page.locator('[aria-live="polite"]')
@@ -26,6 +26,14 @@ test('renders ten scenes, reveals both notes, lets readers go back, and replays'
   test.setTimeout(90_000)
   expect(story).toHaveLength(10)
   expect(story.slice(5, 8).map((scene) => scene.id)).toEqual(['appreciation', 'apology', 'reflection'])
+  const studyBeats = story.at(-1)?.beats.filter((beat) => isStudyCue(beat.cue))
+  expect(studyBeats?.map((beat) => beat.text)).toEqual([
+    'Anyway, enough of me being emotional.',
+    'IoT and ERM are still left.',
+    "Can't wait to revise together when you come back for the exams.",
+    'We still have a little more college time left.',
+    "And obviously, we'll meet even after that.",
+  ])
   const consoleErrors: string[] = []
   page.on('pageerror', (error) => consoleErrors.push(error.message))
   page.on('console', (message) => { if (message.type() === 'error') consoleErrors.push(message.text()) })
@@ -49,6 +57,23 @@ test('renders ten scenes, reveals both notes, lets readers go back, and replays'
       if (scene.id === 'apology') {
         if (beatIndex >= 4) await expect(apologyCard).toBeVisible()
         else await expect(apologyCard).toHaveCount(0)
+      }
+      if (isStudyCue(beat.cue)) {
+        const illustration = page.getByRole('img', {
+          name: studyCaptions[beat.cue] ?? 'Abi and Natasha studying IoT and ERM',
+          exact: true,
+        })
+        await expect(illustration).toBeVisible()
+        await expect(illustration.getByText('IoT', { exact: true })).toBeVisible()
+        await expect(illustration.getByText('ERM', { exact: true })).toBeVisible()
+        await expect(page.getByRole('group', { name: 'Scene 10 of 10' })).toBeVisible()
+      }
+      if (scene.id === 'ending' && beat.text === finalMessage.title) {
+        const lastCaption = page.getByRole('img', { name: 'Lots of things pending, actually.', exact: true })
+        await expect(lastCaption).toHaveCount(0)
+        await back(page)
+        await expect(lastCaption).toBeVisible()
+        await next(page)
       }
       await next(page)
       if (scene.id === 'ending' && beatIndex === note.afterBeat) {

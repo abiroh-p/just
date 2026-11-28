@@ -1,9 +1,24 @@
 import { signature, storyConfig } from './config'
 
+export const studyCaptions = {
+  'study-start': null,
+  'study-iot': 'IoT revision pending.',
+  'study-erm': 'ERM revision pending.',
+  'study-chyaa': 'Chyaa pending.',
+  'study-close': 'Lots of things pending, actually.',
+} as const
+
+type StudyCue = keyof typeof studyCaptions
+
 export type Cue = 'wave' | 'name-0' | 'name-1' | 'name-2' | 'notebook'
   | 'walk' | 'snacks' | 'teams' | 'partner' | 'sapna' | 'ridhi' | 'bestie'
   | 'talk' | 'forward' | 'empty-seat' | 'photo-2' | 'serve' | 'join' | 'hold-note'
   | 'scratch-head' | 'look-down' | 'take-out-note' | 'offer-note' | 'open-apology-note' | 'apology-smile'
+  | StudyCue
+
+export function isStudyCue(cue?: Cue): cue is StudyCue {
+  return cue !== undefined && Object.hasOwn(studyCaptions, cue)
+}
 
 export type SceneId = 'intro' | 'college' | 'chyaa' | 'project' | 'bestie'
   | 'appreciation' | 'apology' | 'reflection' | 'memories' | 'ending'
@@ -137,9 +152,11 @@ export const story: readonly Scene[] = [
       beat('Always count me in.', 'hold-note'),
       beat('I’ll be there whenever you need me.', 'hold-note'),
       beat('And I hope you know that.', 'hold-note'),
-      beat('Anyway, enough of me being emotional.'),
-      beat('We’ll meet again, obviously.'),
-      beat('We’ll just have to make plans this time.'),
+      beat('Anyway, enough of me being emotional.', 'study-start'),
+      beat('IoT and ERM are still left.', 'study-iot'),
+      beat("Can't wait to revise together when you come back for the exams.", 'study-erm'),
+      beat('We still have a little more college time left.', 'study-chyaa'),
+      beat("And obviously, we'll meet even after that.", 'study-close'),
       beat('Next chyaa is pending.'),
       beat('Not cancelled.'),
       beat('See you soon, bestie.'),

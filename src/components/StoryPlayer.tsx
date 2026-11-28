@@ -2,7 +2,7 @@ import { BookOpen, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { signature } from '../data/config'
-import { finalMessage, note, story } from '../data/story'
+import { finalMessage, isStudyCue, note, story } from '../data/story'
 import type { StoryPosition } from '../hooks/useStoryNavigation'
 import { SceneArt } from '../illustrations/SceneArt'
 import { DialogueBox } from './DialogueBox'
@@ -70,12 +70,13 @@ export function StoryPlayer({ position, instant, next, back, replay, reveal }: {
   const nextLabel = showingNote ? 'Continue'
     : revealed && beat === currentScene.beats.length - 1 && scene < story.length - 1 ? 'Next scene' : 'Continue'
   const artCue = showingNote ? 'hold-note' : end ? undefined : currentBeat.cue
+  const artKey = isStudyCue(artCue) ? 'ending-study' : currentScene.id
 
   return <>
     <section className={`book-frame story-frame ${end ? 'is-ending' : ''}`} aria-labelledby="scene-heading">
       <div className={`scene-picture picture-${currentScene.id}`}>
         <AnimatePresence initial={false}>
-          <motion.div key={currentScene.id} className="scene-layer"
+          <motion.div key={artKey} className="scene-layer"
             initial={instant ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

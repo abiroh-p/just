@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import type { ReactNode } from 'react'
 import { storyConfig } from '../data/config'
-import { apologyNote } from '../data/story'
+import { apologyNote, isStudyCue, studyCaptions } from '../data/story'
 import type { Cue, SceneId } from '../data/story'
 import { DoodleCharacter } from './DoodleCharacter'
 import { Leaves, Spark, TeaGlass, Tree } from './props'
@@ -73,10 +73,16 @@ function Intro({ cue }: ArtProps) {
   </PaperStage>
 }
 
-function Notebook({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
+function Notebook({ x, y, scale = 1, turning = false }: {
+  x: number; y: number; scale?: number; turning?: boolean
+}) {
   return <g transform={`translate(${x} ${y}) scale(${scale})`} stroke="#a67e61" strokeWidth="1.5" strokeLinejoin="round">
     <path d="M0 4q-16-9-41-3l-10 19q28-5 51 3 23-8 49-3L40 1Q16-5 0 4Z" fill="#f4e1bc" />
     <path d="M0 4v19m-40-16q20-3 31 3m-33 2q19-3 32 3m20-5q11-4 29-3m-30 8q15-5 34-3" fill="none" opacity=".7" />
+    {turning && <g className="notebook-turn">
+      <path d="M0 4q15-22 37-19l8 22Q19 3 0 23Z" fill="#fff0cc" />
+      <path d="M8 6q15-11 28-10" fill="none" opacity=".62" />
+    </g>}
   </g>
 }
 
@@ -293,6 +299,65 @@ function Memories() {
   </PaperStage>
 }
 
+function StudyBook({ x, title, color, tilt }: { x: number; title: string; color: string; tilt: number }) {
+  return <g transform={`translate(${x} 383) rotate(${tilt})`} stroke="#795b48" strokeWidth="1.6" strokeLinejoin="round">
+    <path d="M-52-14q51-6 105-2l-3 23q-50 6-103 0Z" fill="#f5dfb9" />
+    <path d="M-53-25q49-6 104-3l3 19q-52 6-107 2Z" fill={color} />
+    <path d="M-50 0q47 5 97-1m-89-22-1 12" fill="none" stroke="#95725b" opacity=".58" />
+    <text y="-7" textAnchor="middle" className="study-book-title" stroke="none">{title}</text>
+  </g>
+}
+
+function RevisionStudy({ caption }: { caption: string | null }) {
+  const glow = useId()
+  const captionParts = caption?.split(', ')
+
+  return <PaperStage top="#faf3e7" bottom="#ead3b2" label={caption ?? `Abi and ${storyConfig.friendName} studying IoT and ERM`}>
+    <defs>
+      <radialGradient id={glow}>
+        <stop stopColor="#ffdfa3" stopOpacity=".8" />
+        <stop offset="1" stopColor="#ffdfa3" stopOpacity="0" />
+      </radialGradient>
+    </defs>
+    <ellipse cx="511" cy="198" rx="277" ry="192" fill={`url(#${glow})`} />
+    <path d="M0 406q284-6 700 0v104H0Z" fill="#d9b18c" opacity=".62" />
+    <path d="M0 407q339-6 700 0M0 473q324-6 700 1" fill="none" stroke="#b78e72" opacity=".46" strokeWidth="2" />
+    <path d="M449 61q81-4 169 0v221H449Z" fill="#dcb891" stroke="#b89374" strokeWidth="2" />
+    <path d="M462 73h143v194H462Z" fill="#f9e7b4" />
+    <path d="M462 218q35-28 72-12 34 19 71-4v65H462Z" fill="#c9c59a" opacity=".61" />
+    <path d="M533 73v194m-71-94h143" stroke="#c5a282" strokeWidth="5" />
+    <path d="m462 229-112 113h105l150-123v-44L464 321l112-149Z" fill="#ffe4a5" opacity=".36" />
+    <path d="M439 273h190v9H439Z" fill="#c7a27d" />
+    <path d="M136 438q181-27 414-10 46 8 46 21-37 26-285 25-184-1-188-22 0-6 13-14Z" fill="#9f785e" opacity=".16" />
+    <path d="M194 435v-99q52-12 103 0v99m100 0v-99q50-12 103 0v99" fill="none" stroke="#a77a5d" strokeWidth="8" strokeLinecap="round" opacity=".7" />
+    <path d="M196 410h101m103 0h100" stroke="#9e7358" strokeWidth="8" strokeLinecap="round" />
+    <DoodleCharacter x={244} y={430} scale={1.43} pose="sit" expression="calm" look={1} />
+    <DoodleCharacter x={452} y={430} scale={1.43} person="natasha" pose="sit" expression="calm" look={-1} />
+    <path d="M146 389l12 72m394-72-12 72" stroke="#906548" strokeWidth="10" strokeLinecap="round" />
+    <path d="M142 341q198-10 416 0l47 52q-251 16-512 0Z" fill="#d5a87a" stroke="#956f51" strokeWidth="2.5" />
+    <path d="M93 393q259 16 512 0v11q-260 17-512 0Z" fill="#ac7e5c" stroke="#956f51" strokeWidth="1.7" />
+    <path d="M139 382q148 8 266 3m50-2 104-3M175 351q41-6 90-3m176 2q44-3 94 0" fill="none" stroke="#ae805d" opacity=".55" strokeWidth="1.25" />
+    <TeaGlass x={315} y={322} scale={.33} />
+    <TeaGlass x={383} y={323} scale={.33} />
+    <StudyBook x={185} title="IoT" color="#b5bd9d" tilt={-7} />
+    <StudyBook x={515} title="ERM" color="#e2b5a0" tilt={6} />
+    <Notebook x={304} y={354} scale={1.04} turning />
+    <Notebook x={405} y={361} scale={.91} />
+    <path d="m274 389 35 3-4-3-29-5Zm132 0 33-6-5-2-29 4Z" fill="#ab6c45" stroke="#8a634a" strokeWidth=".9" />
+    <path d="m309 392 4-1-8-2m134-6 4-1-9-1" stroke="#59483d" strokeWidth=".95" fill="none" />
+    {caption && <g key={caption} className="study-caption art-pop" transform={`translate(350 ${captionParts?.length === 2 ? 111 : 105}) rotate(-3)`}>
+      <path d="M-178-43q178-6 356-1l2 86q-155 8-357 2Z" fill="#896b52" opacity=".13" transform="translate(3 4)" />
+      <path d="M-178-43q178-6 356-1l2 86q-155 8-357 2Z" fill="#fff4dd" stroke="#a98265" strokeWidth="1.55" />
+      <path d="m-25-47 50-2 2 12-50 5Z" fill="#e4b580" opacity=".55" />
+      <text x="0" y={captionParts?.length === 2 ? -3 : 11} textAnchor="middle" className="study-caption-text">
+        {captionParts?.length === 2
+          ? <><tspan x="0">{captionParts[0]},</tspan><tspan x="0" dy="32">{captionParts[1]}</tspan></>
+          : caption}
+      </text>
+    </g>}
+  </PaperStage>
+}
+
 function Ending({ cue, index }: ArtProps) {
   return <PaperStage top="#efcda1" bottom="#ddaa78">
     <Hills /><PathDetails />
@@ -324,6 +389,6 @@ export function SceneArt({ scene, cue, index }: ArtProps & { scene: SceneId }) {
     case 'apology': return <Apology cue={cue} />
     case 'reflection': return <BenchScene cue={cue} index={index} dusk />
     case 'memories': return <Memories />
-    case 'ending': return <Ending cue={cue} index={index} />
+    case 'ending': return isStudyCue(cue) ? <RevisionStudy caption={studyCaptions[cue]} /> : <Ending cue={cue} index={index} />
   }
 }
