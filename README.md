@@ -38,9 +38,13 @@ The browser suite covers the complete story, reverse navigation, rapid taps, the
 
 ## Deploy to Azure Static Web Apps
 
-1. Create an Azure Static Web App with **Other** as the deployment source. Open its overview and copy the value under **Manage deployment token**.
-2. Set `SWA_CLI_DEPLOYMENT_TOKEN` in your shell using that value. Keep the token out of the repository.
-3. Run the following from this project directory.
+Push to `main` to release an update. [GitHub Actions](https://github.com/abiroh-p/just/actions/workflows/deploy.yml) installs dependencies from the lockfile, builds the storybook, runs the Chromium tests, and uploads `dist/` to Azure after the checks pass. The workflow then verifies the published build. Pull requests into `main` run the checks.
+
+The [workflow](.github/workflows/deploy.yml) uses the repository Actions secret `AZURE_STATIC_WEB_APPS_API_TOKEN`. If the Azure deployment token is rotated, update that secret with the value from **Manage deployment token** in the app’s Azure portal. [Azure build configuration](https://learn.microsoft.com/en-us/azure/static-web-apps/build-configuration?tabs=github-actions)
+
+### Manual deployment
+
+Set `SWA_CLI_DEPLOYMENT_TOKEN` in your shell to the Azure deployment token and run these commands from the project directory.
 
 ```sh
 npm ci
@@ -48,6 +52,6 @@ npm run build
 npx --yes --package @azure/static-web-apps-cli swa deploy ./dist --env production
 ```
 
-Azure serves the files in `dist/`, including the copied [`staticwebapp.config.json`](public/staticwebapp.config.json). For Azure’s GitHub build integration, set the app location to `/`, leave the API location empty, and set the output location to `dist`. [Microsoft’s deployment guide](https://learn.microsoft.com/en-us/azure/static-web-apps/static-web-apps-cli-deploy)
+Azure serves the files in `dist/`, including the copied [`staticwebapp.config.json`](public/staticwebapp.config.json). [Microsoft’s deployment guide](https://learn.microsoft.com/en-us/azure/static-web-apps/static-web-apps-cli-deploy)
 
 The HTML and Azure response headers request `noindex, nofollow`. That directive does not make the website private. Anyone who has the deployment URL can open the story and its public assets, so share the URL carefully if you add personal photos.

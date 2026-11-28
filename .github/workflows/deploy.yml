@@ -1,0 +1,77 @@
+name: Storybook CI and Azure deployment
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: storybook-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check-and-deploy:
+    name: Check storybook and deploy main
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out the storybook
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the production site
+        run: npm run build
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Run browser tests
+        run: npm test -- --workers=1
+
+      - name: Deploy to Azure Static Web Apps
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        id: azure
+        uses: Azure/static-web-apps-deploy@4d27395796ac319302594769cfe812bd207490b1 # v1 branch
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          action: upload
+          app_location: dist
+          output_location: ''
+          skip_app_build: true
+          skip_api_build: true
+          production_branch: main
+
+      - name: Verify the live build
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          SITE_URL: ${{ steps.azure.outputs.static_web_app_url }}
+        shell: bash
+        run: |
+          if [[ -z "$SITE_URL" ]]; then
+            echo "Azure did not return a deployment URL." >&2
+            exit 1
+          fi
+          for attempt in {1..12}; do
+            if curl --fail --silent --show-error --max-time 10 "$SITE_URL" | cmp -s - dist/index.html; then
+              echo "Verified the live storybook at $SITE_URL"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Azure did not serve the expected build within the verification window." >&2
+          exit 1
