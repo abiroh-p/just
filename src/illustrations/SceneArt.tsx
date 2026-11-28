@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import type { ReactNode } from 'react'
 import { storyConfig } from '../data/config'
+import { apologyNote } from '../data/story'
 import type { Cue, SceneId } from '../data/story'
 import { DoodleCharacter } from './DoodleCharacter'
 import { Leaves, Spark, TeaGlass, Tree } from './props'
@@ -8,9 +9,12 @@ import { Leaves, Spark, TeaGlass, Tree } from './props'
 type ArtProps = { cue?: Cue; index: number }
 const ground = 'M0 381q174-41 350-20 172 21 350-23v172H0Z'
 
-function PaperStage({ top, bottom, children }: { top: string; bottom: string; children: ReactNode }) {
+function PaperStage({ top, bottom, children, label }: {
+  top: string; bottom: string; children: ReactNode; label?: string
+}) {
   const id = useId()
-  return <svg className="scene-art" viewBox="0 0 700 510" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  return <svg className="scene-art" viewBox="0 0 700 510" preserveAspectRatio="xMidYMid slice"
+    role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
     <defs>
       <linearGradient id={id + 'wash'} x2=".18" y2="1"><stop stopColor={top} /><stop offset="1" stopColor={bottom} /></linearGradient>
       <filter id={id + 'grain'}><feTurbulence type="fractalNoise" baseFrequency=".48" numOctaves="2" stitchTiles="stitch" /><feColorMatrix type="saturate" values="0" /></filter>
@@ -234,6 +238,43 @@ function BenchScene({ cue, dusk = false }: ArtProps & { dusk?: boolean }) {
   </PaperStage>
 }
 
+function Apology({ cue }: { cue?: Cue }) {
+  const washId = useId()
+  const noteOpen = cue === 'open-apology-note' || cue === 'apology-smile'
+  const offeringNote = cue === 'offer-note' || noteOpen
+  const lookingDown = cue === 'look-down' || cue === 'take-out-note' || (offeringNote && cue !== 'apology-smile')
+  const pose = cue === 'scratch-head' ? 'scratch' : cue === 'take-out-note' ? 'retrieve-note'
+    : offeringNote ? 'present-note' : 'stand'
+  const expression = cue === 'apology-smile' ? 'calm' : cue === 'scratch-head' ? 'awkward' : 'thoughtful'
+  const outline = '#59483D'
+
+  return <PaperStage top="#FAF3E7" bottom="#FAF3E7" label={noteOpen ? apologyNote : undefined}>
+    <defs>
+      <radialGradient id={washId}>
+        <stop stopColor="#E9BD83" stopOpacity=".36" />
+        <stop offset=".66" stopColor="#E9BD83" stopOpacity=".18" />
+        <stop offset="1" stopColor="#E9BD83" stopOpacity="0" />
+      </radialGradient>
+    </defs>
+    <path d="M101 283c-13-97 81-173 175-182 113-17 266 6 310 105 38 89-10 213-118 222-130 23-324-4-367-145Z"
+      fill={`url(#${washId})`} />
+    <ellipse cx="350" cy="409" rx="104" ry="18" fill="#E9BD83" opacity=".13" />
+    <DoodleCharacter x={350} y={413} scale={1.65} pose={pose} expression={expression}
+      lookingDown={lookingDown} outline={outline} />
+    {offeringNote && <g transform="translate(350 335) rotate(-4)" className="apology-card">
+      <path d="M-158-31q158-7 312-1l4 64q-129 8-312 2Z" fill={outline} opacity=".11" transform="translate(4 5)" />
+      <path d="M-158-31q158-7 312-1l4 64q-129 8-312 2Z" fill="#fff5df" stroke={outline} strokeWidth="1.65" />
+      <path d="M-149-21q133-8 273-4m-271 48q141 3 291-2" fill="none" stroke="#dfc6a3" strokeWidth="1.2" />
+      <path d="M126-32l29 19-1-19Z" fill="#ecd5ad" stroke="#b7916c" strokeWidth="1.05" />
+      <path d="M-101-32q5-6 11-3 5 3 2 10-2 5-8 4-4-2-5-11Zm185-2q5-6 12-3 4 4 2 10-2 6-8 4-5-2-6-11Z"
+        fill="#f3cca8" stroke={outline} strokeWidth="1.75" />
+      {noteOpen
+        ? <text x="0" y="12" textAnchor="middle" className="apology-note-text">{apologyNote}</text>
+        : <path d="m-85-3 160-2m-142 12 126-1" fill="none" stroke="#dfc6a3" strokeWidth="1.25" strokeLinecap="round" />}
+    </g>}
+  </PaperStage>
+}
+
 function Memories() {
   return <PaperStage top="#eadac1" bottom="#d7be9c">
     <path d="M50 55q292-14 599 3l-5 374q-290 17-602 0Z" fill="#f3e6ce" stroke="#c5a987" strokeWidth="1.5" />
@@ -280,6 +321,7 @@ export function SceneArt({ scene, cue, index }: ArtProps & { scene: SceneId }) {
     case 'project': return <Project cue={cue} index={index} />
     case 'bestie': return <Bestie cue={cue} index={index} />
     case 'appreciation': return <BenchScene cue={cue} index={index} />
+    case 'apology': return <Apology cue={cue} />
     case 'reflection': return <BenchScene cue={cue} index={index} dusk />
     case 'memories': return <Memories />
     case 'ending': return <Ending cue={cue} index={index} />

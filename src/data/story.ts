@@ -3,9 +3,10 @@ import { signature, storyConfig } from './config'
 export type Cue = 'wave' | 'name-0' | 'name-1' | 'name-2' | 'notebook'
   | 'walk' | 'snacks' | 'teams' | 'partner' | 'sapna' | 'ridhi' | 'bestie'
   | 'talk' | 'forward' | 'empty-seat' | 'photo-2' | 'serve' | 'join' | 'hold-note'
+  | 'scratch-head' | 'look-down' | 'take-out-note' | 'offer-note' | 'open-apology-note' | 'apology-smile'
 
 export type SceneId = 'intro' | 'college' | 'chyaa' | 'project' | 'bestie'
-  | 'appreciation' | 'reflection' | 'memories' | 'ending'
+  | 'appreciation' | 'apology' | 'reflection' | 'memories' | 'ending'
 
 export interface Beat {
   text: string
@@ -20,6 +21,7 @@ export interface Scene {
 
 const beat = (text: string, cue?: Cue): Beat => ({ text, cue })
 const { friendName, narratorName, nicknames } = storyConfig
+export const apologyNote = `Sorry, ${friendName}.`
 
 export const story: readonly Scene[] = [
   {
@@ -85,6 +87,18 @@ export const story: readonly Scene[] = [
       beat('I really appreciate you.', 'forward'),
       beat('You’re strong, straightforward, sweet, and genuinely so much fun to be around.'),
       beat('I’m glad we have each other to talk to whenever we need help with something.', 'talk'),
+    ],
+  },
+  {
+    id: 'apology',
+    title: 'Also, a little sorry',
+    beats: [
+      beat("Also, before you leave, there's one more thing I wanted to say.", 'scratch-head'),
+      beat("I know there are things about me that you don't like.", 'look-down'),
+      beat('And there might have been times when something I said or did upset you.', 'take-out-note'),
+      beat(`I'm sorry for those times, ${friendName}.`, 'offer-note'),
+      beat('I never meant to hurt you.', 'open-apology-note'),
+      beat('Just wanted to say that.', 'apology-smile'),
     ],
   },
   {

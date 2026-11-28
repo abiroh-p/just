@@ -22,20 +22,34 @@ test('opens, finishes a partially typed line, then advances on the next tap', as
   await expect(liveBeat(page)).toHaveText('It’s me.')
 })
 
-test('renders all nine scenes, holds the note, lets readers go back, and replays', async ({ page }) => {
+test('renders ten scenes, reveals both notes, lets readers go back, and replays', async ({ page }) => {
   test.setTimeout(90_000)
+  expect(story).toHaveLength(10)
+  expect(story.slice(5, 8).map((scene) => scene.id)).toEqual(['appreciation', 'apology', 'reflection'])
   const consoleErrors: string[] = []
   page.on('pageerror', (error) => consoleErrors.push(error.message))
   page.on('console', (message) => { if (message.type() === 'error') consoleErrors.push(message.text()) })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   await openStory(page)
+  await expect(page.locator('.scene-progress li')).toHaveCount(10)
+  const apologyCard = page.getByRole('img', { name: 'Sorry, Natasha.', exact: true })
   for (const [sceneIndex, scene] of story.entries()) {
     await expect(page.getByRole('heading', { name: scene.title, exact: true })).toBeVisible()
-    await expect(page.getByRole('group', { name: `Scene ${sceneIndex + 1} of 9` })).toBeVisible()
+    await expect(page.getByRole('group', { name: `Scene ${sceneIndex + 1} of ${story.length}` })).toBeVisible()
     await expect(page.locator('.scene-art')).toBeVisible()
+    if (scene.id === 'reflection') {
+      await back(page)
+      await expect(apologyCard).toBeVisible()
+      await expect(liveBeat(page)).toHaveText('Just wanted to say that.')
+      await next(page)
+    }
     for (const [beatIndex, beat] of scene.beats.entries()) {
       await expect(liveBeat(page)).toHaveText(beat.text)
+      if (scene.id === 'apology') {
+        if (beatIndex >= 4) await expect(apologyCard).toBeVisible()
+        else await expect(apologyCard).toHaveCount(0)
+      }
       await next(page)
       if (scene.id === 'ending' && beatIndex === note.afterBeat) {
         await expect(page.getByRole('heading', { name: 'A little note' })).toBeFocused()
@@ -97,7 +111,8 @@ test('opens a local photo in a modal and restores focus on Escape', async ({ pag
   }))
   await page.goto('/')
   await openStory(page)
-  for (const scene of story.slice(0, 7)) {
+  const memoriesIndex = story.findIndex((scene) => scene.id === 'memories')
+  for (const scene of story.slice(0, memoriesIndex)) {
     for (const beat of scene.beats) {
       await expect(liveBeat(page)).toHaveText(beat.text)
       await next(page)
@@ -108,7 +123,7 @@ test('opens a local photo in a modal and restores focus on Escape', async ({ pag
   const dialog = page.getByRole('dialog', { name: 'College memory' })
   await expect(dialog.getByRole('img', { name: 'Sample college photo' })).toBeVisible()
   await page.keyboard.press('ArrowRight')
-  await expect(liveBeat(page)).toHaveText(story[7].beats[0].text)
+  await expect(liveBeat(page)).toHaveText(story[memoriesIndex].beats[0].text)
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
   await expect(opener).toBeFocused()

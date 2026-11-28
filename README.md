@@ -1,6 +1,6 @@
 # Next Chyaa Is Pending
 
-An illustrated storybook from Abi / Roh to Natasha. It follows nine familiar moments from college, from sitting together in class to making plans for the next chyaa.
+An illustrated storybook from Abi / Roh to Natasha. It follows ten moments, from sitting together in class to making plans for the next chyaa.
 
 ## Run locally
 
@@ -17,7 +17,7 @@ Use **Open** to start. Tap the dialogue or **Continue** to read at your own pace
 
 ## Personalize the gift
 
-- Edit [`src/data/story.ts`](src/data/story.ts) for the nine scene titles, dialogue beats, illustration cues, handwritten note, and final message. The note appears after the ending beat indexed by `note.afterBeat`, counting from zero.
+- Edit [`src/data/story.ts`](src/data/story.ts) for the ten scene titles, dialogue beats, illustration cues, handwritten notes, and final message. The closing note appears after the ending beat indexed by `note.afterBeat`, counting from zero.
 - Change the title, recipient, narrator, or nicknames in [`src/data/config.ts`](src/data/config.ts). Update the browser title and description in [`index.html`](index.html) if the gift title or recipient changes.
 - Add two to four photos in [`public/photos/`](public/photos/) and list their filenames in [`src/data/photos.ts`](src/data/photos.ts). Give each a short description of what’s visible in its `alt` field. The optional `caption` appears on the Polaroid. JPEG and WebP work well. The gallery preserves original proportions. Unconfigured galleries show two illustrative placeholders in development, and the production memories scene keeps its scrapbook illustration and dialogue.
 - The original instrumental loop plays only after the reader turns sound on. To swap it, put a local instrumental file in [`public/audio/`](public/audio/) and set `audioFile` to its path, such as `audio/my-track.mp3`. Use music you have permission to share. Set `audioFile` to `null` for a silent gift. Missing files hide the sound control.
